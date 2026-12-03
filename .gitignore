@@ -1,0 +1,7 @@
+node_modules
+cdk.out
+# Written by context lookups (e.g. hosted zones); its keys contain the AWS account ID
+cdk.context.json
+.env
+.env.*
+.DS_Store
