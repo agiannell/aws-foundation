@@ -2,7 +2,6 @@
 
 Account-level AWS resources shared by my personal projects, as one CDK stack (`Foundation`) in us-west-2:
 
-- **`github-cdk-deploy` role** for GitHub Actions over OIDC.
 - **Budget alert:** $10/month, emailing at 80% of actual and 100% of forecast spend.
 - **CloudFront certificates** in us-east-1 for `*.anthonygnl.com` + `anthonygnl.com`, and `reedptokuna.org` + `www`. Their ARNs are published as SSM parameters `/foundation/certificate/<name>` in us-west-2.
 
@@ -15,14 +14,14 @@ const certificateArn = ssm.StringParameter.valueForStringParameter(this, '/found
 const certificate = acm.Certificate.fromCertificateArn(this, 'Certificate', certificateArn);
 ```
 
-## Deploy role
+## GitHub deploys
 
-`github-cdk-deploy` trusts GitHub Actions runs on `refs/heads/main` of any `agiannell/*` repo, and can only assume the us-west-2 CDK bootstrap roles. To use it from a repo:
+Every repo, this one included, deploys from GitHub Actions with the existing hand-made `github-deploy` role:
 
-1. Add the role ARN (the stack's `DeployRoleArn` output) as the `AWS_DEPLOY_ROLE_ARN` repository secret.
-2. In the deploy job, set `permissions: id-token: write` and use `aws-actions/configure-aws-credentials` with that secret.
-
-The account's GitHub OIDC provider and the older hand-made `github-deploy` role are not managed here. Other stacks still use the old role.
+- The role trusts every `agiannell/*` repo through the account's GitHub OIDC provider and can assume the us-west-2 CDK bootstrap roles.
+- Neither the role nor the provider is managed here.
+- Each repo needs the role ARN as its `AWS_DEPLOY_ROLE_ARN` repository secret.
+- The deploy job sets `permissions: id-token: write` and uses `aws-actions/configure-aws-credentials` with that secret.
 
 ## Setup and deploy
 
@@ -31,7 +30,7 @@ yarn install
 yarn test
 ```
 
-The first deploy runs locally, because the deploy role doesn't exist yet:
+First deploy, locally:
 
 ```sh
 assume agiannell

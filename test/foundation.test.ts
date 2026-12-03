@@ -40,45 +40,13 @@ describe('certificates', () => {
   });
 });
 
-describe('GitHub deploy role', () => {
-  it('only trusts the main branch of the owner’s repos', () => {
-    template.hasResourceProperties('AWS::IAM::Role', {
-      RoleName: 'github-cdk-deploy',
-      AssumeRolePolicyDocument: {
-        Statement: [
-          Match.objectLike({
-            Action: 'sts:AssumeRoleWithWebIdentity',
-            Condition: {
-              StringEquals: { 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com' },
-              StringLike: { 'token.actions.githubusercontent.com:sub': 'repo:agiannell/*:ref:refs/heads/main' },
-            },
-          }),
-        ],
-      },
-    });
-  });
-
-  it('can do nothing but assume the us-west-2 CDK bootstrap roles', () => {
-    const roles = template.findResources('AWS::IAM::Role', { Properties: { RoleName: 'github-cdk-deploy' } });
-    const [roleId] = Object.keys(roles);
-    const policies = template.findResources('AWS::IAM::Policy', {
-      Properties: { Roles: [{ Ref: roleId }] },
-    });
-    const statements = Object.values(policies).flatMap(
-      (policy) => (policy as { Properties: { PolicyDocument: { Statement: unknown[] } } }).Properties.PolicyDocument.Statement,
+describe('GitHub access', () => {
+  it('leaves the OIDC provider and deploy role to the existing hand-made github-deploy', () => {
+    const webIdentityRoles = Object.values(template.findResources('AWS::IAM::Role')).filter((role) =>
+      JSON.stringify(role).includes('AssumeRoleWithWebIdentity'),
     );
 
-    expect(statements).toEqual([
-      expect.objectContaining({
-        Action: 'sts:AssumeRole',
-        Effect: 'Allow',
-        Resource: expect.objectContaining({ 'Fn::Join': expect.anything() }),
-      }),
-    ]);
-    expect(JSON.stringify(statements)).toContain(':role/cdk-*-us-west-2');
-  });
-
-  it('does not create a new OIDC provider', () => {
+    expect(webIdentityRoles).toHaveLength(0);
     template.resourceCountIs('Custom::AWSCDKOpenIdConnectProvider', 0);
     template.resourceCountIs('AWS::IAM::OIDCProvider', 0);
   });

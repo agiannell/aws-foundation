@@ -1,13 +1,10 @@
 import * as cdk from 'aws-cdk-lib/core';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as budgets from 'aws-cdk-lib/aws-budgets';
-import * as iam from 'aws-cdk-lib/aws-iam';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
 
-const GITHUB_OWNER = 'agiannell';
-const GITHUB_OIDC_HOST = 'token.actions.githubusercontent.com';
 const MONTHLY_BUDGET_USD = 10;
 
 export const CERTIFICATE_PARAMETER_PREFIX = '/foundation/certificate';
@@ -42,38 +39,8 @@ export class FoundationStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: FoundationStackProps) {
     super(scope, id, props);
 
-    this.createDeployRole();
     this.createMonthlyBudget(props.budgetAlertEmail);
     this.createCloudFrontCertificates();
-  }
-
-  // The account's GitHub OIDC provider already exists (there can only be one per
-  // URL) and the older hand-made `github-deploy` role still depends on it.
-  private createDeployRole() {
-    const provider = iam.OpenIdConnectProvider.fromOpenIdConnectProviderArn(
-      this,
-      'GitHubOidcProvider',
-      `arn:${this.partition}:iam::${this.account}:oidc-provider/${GITHUB_OIDC_HOST}`,
-    );
-
-    const role = new iam.Role(this, 'GitHubCdkDeployRole', {
-      roleName: 'github-cdk-deploy',
-      description: `Assumed by GitHub Actions on the main branch of ${GITHUB_OWNER}'s repos to run cdk deploy`,
-      maxSessionDuration: cdk.Duration.hours(1),
-      assumedBy: new iam.WebIdentityPrincipal(provider.openIdConnectProviderArn, {
-        StringEquals: { [`${GITHUB_OIDC_HOST}:aud`]: 'sts.amazonaws.com' },
-        StringLike: { [`${GITHUB_OIDC_HOST}:sub`]: `repo:${GITHUB_OWNER}/*:ref:refs/heads/main` },
-      }),
-    });
-
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: ['sts:AssumeRole'],
-        resources: [`arn:${this.partition}:iam::${this.account}:role/cdk-*-${this.region}`],
-      }),
-    );
-
-    new cdk.CfnOutput(this, 'DeployRoleArn', { value: role.roleArn });
   }
 
   private createMonthlyBudget(alertEmail: string) {
