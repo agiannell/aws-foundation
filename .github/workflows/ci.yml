@@ -35,8 +35,8 @@ jobs:
       - name: Seed fake hosted-zone lookups
         run: |
           echo '{
-            "hosted-zone:account=111111111111:domainName=anthonygnl.com:region=us-east-1":{"Id":"/hostedzone/ZFAKE1","Name":"anthonygnl.com."},
-            "hosted-zone:account=111111111111:domainName=reedptokuna.org:region=us-east-1":{"Id":"/hostedzone/ZFAKE2","Name":"reedptokuna.org."}
+            "hosted-zone:account=111111111111:domainName=anthonygnl.com:region=us-west-2":{"Id":"/hostedzone/ZFAKE1","Name":"anthonygnl.com."},
+            "hosted-zone:account=111111111111:domainName=reedptokuna.org:region=us-west-2":{"Id":"/hostedzone/ZFAKE2","Name":"reedptokuna.org."}
           }' > cdk.context.json
       - name: cdk synth
         run: yarn cdk synth --quiet
@@ -69,6 +69,6 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-west-2
       - name: cdk deploy
-        run: yarn cdk deploy --all --require-approval never
+        run: yarn cdk deploy --require-approval never
         env:
           BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
