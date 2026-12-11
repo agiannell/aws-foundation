@@ -36,7 +36,8 @@ jobs:
         run: |
           echo '{
             "hosted-zone:account=111111111111:domainName=anthonygnl.com:region=us-west-2":{"Id":"/hostedzone/ZFAKE1","Name":"anthonygnl.com."},
-            "hosted-zone:account=111111111111:domainName=reedptokuna.org:region=us-west-2":{"Id":"/hostedzone/ZFAKE2","Name":"reedptokuna.org."}
+            "hosted-zone:account=111111111111:domainName=reedptokuna.org:region=us-west-2":{"Id":"/hostedzone/ZFAKE2","Name":"reedptokuna.org."},
+            "hosted-zone:account=111111111111:domainName=gnlfamily.com:region=us-west-2":{"Id":"/hostedzone/ZFAKE3","Name":"gnlfamily.com."}
           }' > cdk.context.json
       - name: cdk synth
         run: yarn cdk synth --quiet

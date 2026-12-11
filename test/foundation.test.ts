@@ -31,6 +31,13 @@ describe('certificates', () => {
     });
   });
 
+  it('covers the bare domain alongside the gnlfamily.com wildcard', () => {
+    template.hasResourceProperties('AWS::CloudFormation::CustomResource', {
+      DomainName: '*.gnlfamily.com',
+      SubjectAlternativeNames: ['gnlfamily.com'],
+    });
+  });
+
   it('publishes each certificate ARN for apps to read', () => {
     for (const { id } of CLOUDFRONT_CERTIFICATES) {
       template.hasResourceProperties('AWS::SSM::Parameter', {

@@ -3,9 +3,9 @@
 Account-level AWS resources shared by my personal projects, as one CDK stack (`Foundation`) in us-west-2:
 
 - **Budget alert:** $10/month, emailing at 80% of actual and 100% of forecast spend.
-- **CloudFront certificates** in us-east-1 for `*.anthonygnl.com` + `anthonygnl.com`, and `reedptokuna.org` + `www`. Their ARNs are published as SSM parameters `/foundation/certificate/<name>` in us-west-2.
+- **CloudFront certificates** in us-east-1 for `*.anthonygnl.com` + `anthonygnl.com`, `reedptokuna.org` + `www`, and `*.gnlfamily.com` + `gnlfamily.com`. Their ARNs are published as SSM parameters `/foundation/certificate/<name>` in us-west-2.
 
-The certificates use `DnsValidatedCertificate`, which is deprecated. It's kept because it creates us-east-1 certificates from this us-west-2 stack without bootstrapping us-east-1, the same way gnl-books and smash-bros do.
+The certificates use `DnsValidatedCertificate`, which is deprecated. It's kept because it creates us-east-1 certificates from this us-west-2 stack without bootstrapping us-east-1.
 
 App repos keep their own CDK apps and read the certificate ARN at deploy time:
 
