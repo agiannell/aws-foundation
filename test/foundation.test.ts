@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import * as cdk from 'aws-cdk-lib/core';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { CloudAssembly } from 'aws-cdk-lib/cx-api';
-import { CERTIFICATE_PARAMETER_PREFIX, CLOUDFRONT_CERTIFICATES, FoundationStack } from '../lib/foundation-stack';
+import { CLOUDFRONT_CERTIFICATES, FoundationStack } from '../lib/foundation-stack';
 
 afterAll(() => CloudAssembly.cleanupTemporaryDirectories());
 
@@ -31,12 +31,26 @@ describe('certificates', () => {
     });
   });
 
-  it('publishes each certificate ARN for apps to read', () => {
-    for (const { id } of CLOUDFRONT_CERTIFICATES) {
-      template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: `${CERTIFICATE_PARAMETER_PREFIX}/${id}`,
-      });
-    }
+  it('covers the bare domain alongside the gnlfamily.com wildcard', () => {
+    template.hasResourceProperties('AWS::CloudFormation::CustomResource', {
+      DomainName: '*.gnlfamily.com',
+      SubjectAlternativeNames: ['gnlfamily.com'],
+    });
+  });
+
+  // Other repos read these exact names at deploy time, so they are spelled out
+  // rather than built from the constants: renaming one must fail here, not in
+  // the next deploy of an app.
+  it('publishes each certificate ARN under the name apps read', () => {
+    const names = Object.values(template.findResources('AWS::SSM::Parameter')).map(
+      (parameter) => parameter.Properties.Name,
+    );
+
+    expect(names.sort()).toEqual([
+      '/foundation/certificate/anthonygnl-wildcard',
+      '/foundation/certificate/gnlfamily-wildcard',
+      '/foundation/certificate/reedptokuna',
+    ]);
   });
 });
 

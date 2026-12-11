@@ -29,6 +29,12 @@ export const CLOUDFRONT_CERTIFICATES: CertificateSpec[] = [
     domainName: 'reedptokuna.org',
     alternativeNames: ['www.reedptokuna.org'],
   },
+  {
+    id: 'gnlfamily-wildcard',
+    zoneName: 'gnlfamily.com',
+    domainName: '*.gnlfamily.com',
+    alternativeNames: ['gnlfamily.com'],
+  },
 ];
 
 export interface FoundationStackProps extends cdk.StackProps {
@@ -68,8 +74,8 @@ export class FoundationStack extends cdk.Stack {
 
   // CloudFront only accepts us-east-1 certificates. DnsValidatedCertificate is
   // deprecated, but it creates them from this us-west-2 stack without
-  // bootstrapping us-east-1 (a custom resource calls ACM there), the same way
-  // gnl-books and smash-bros do. If CDK removes the class, only this changes.
+  // bootstrapping us-east-1 (a custom resource calls ACM there). If CDK removes
+  // the class, only this changes.
   //
   // Apps read the ARNs with ssm.StringParameter.valueForStringParameter at
   // deploy time, so they never hold a CloudFormation export that would lock
