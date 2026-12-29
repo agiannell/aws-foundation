@@ -19,7 +19,7 @@ const certificate = acm.Certificate.fromCertificateArn(this, 'Certificate', cert
 
 Every project sends through the one `gnlfamily.com` identity, with SES in us-west-2, as `no-reply@gnlfamily.com` with its own name as the sender name: `gnl-books <no-reply@gnlfamily.com>`. Nothing receives mail there, so replies bounce.
 
-The identity's ARN is in the SSM parameter `/foundation/email/gnlfamily`. A Lambda function that sends (`sender` here) needs permission to use it (`grantSendEmail` can't be used, because CDK can't import an identity from an ARN read at deploy time):
+The identity's ARN is in the SSM parameter `/foundation/email/gnlfamily`. A Lambda function that sends (`sender` here) needs permission to use it:
 
 ```ts
 const emailIdentityArn = ssm.StringParameter.valueForStringParameter(this, '/foundation/email/gnlfamily');
