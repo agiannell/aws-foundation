@@ -77,7 +77,6 @@ describe('email', () => {
   });
 
   it.each([1, 2, 3])('puts DKIM record %i in the gnlfamily.com zone under the name SES gives', (token) => {
-    // The name SES gives is already complete, so nothing may be appended to it.
     template.hasResourceProperties('AWS::Route53::RecordSet', {
       HostedZoneId: 'ZGNLFAMILY',
       Type: 'CNAME',

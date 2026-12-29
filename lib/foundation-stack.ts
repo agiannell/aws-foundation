@@ -109,7 +109,6 @@ export class FoundationStack extends cdk.Stack {
   private createEmailSender() {
     const hostedZone = route53.HostedZone.fromLookup(this, 'email-zone', { domainName: EMAIL_DOMAIN });
 
-    // Also makes the DKIM records and the MAIL FROM domain's MX and SPF records.
     const identity = new ses.EmailIdentity(this, 'email-identity', {
       identity: ses.Identity.publicHostedZone(hostedZone),
       mailFromDomain: MAIL_FROM_DOMAIN,
