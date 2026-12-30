@@ -82,3 +82,5 @@ BUDGET_ALERT_EMAIL=<email> yarn cdk deploy
 ```
 
 After that, every push to `main` deploys from GitHub Actions once tests pass. The workflow needs two repository secrets: `AWS_DEPLOY_ROLE_ARN` and `BUDGET_ALERT_EMAIL`.
+
+Dependabot proposes updates monthly. A CDK update changes what a deploy does, so its PR has to list the differences in the template.

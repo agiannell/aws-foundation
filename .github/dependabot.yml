@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # majors match no group, so each gets its own PR
+    groups:
+      aws-cdk:
+        patterns:
+          - aws-cdk
+          - aws-cdk-lib
+          - '@aws-cdk/*'
+        update-types:
+          - minor
+          - patch
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # the ~6.0 pin matches the other projects; TypeScript 7 is a move to make by hand
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      # matches the Node 24 in .nvmrc, which CI and the deploy run
+      - dependency-name: '@types/node'
+        versions: ['>=25']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
